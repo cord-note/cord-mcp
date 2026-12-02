@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { BAD_TOKEN, CLOSED, Link, dataDir, errorReply, messages } from './bridge.mjs';
+import { dirname, join } from 'node:path';
+import { BAD_TOKEN, CLOSED, OFF, Link, dataDir, errorReply, messages } from './bridge.mjs';
 
 const INIT = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}';
 const LIST = '{"jsonrpc":"2.0","id":2,"method":"tools/list"}';
@@ -69,6 +69,13 @@ test('relays a session', async () => {
 test('says Cord is closed when there is no port file', async () => {
   const link = new Link(portFile(null), 'good', fakeCord().fetchImpl);
   await assert.rejects(link.forward(LIST), { message: CLOSED });
+});
+
+test('says agents are off when the device switch is off', async () => {
+  const file = portFile(5001);
+  writeFileSync(join(dirname(file), 'agents-device.json'), '{"enabled":false}');
+  const link = new Link(file, 'good', fakeCord().fetchImpl);
+  await assert.rejects(link.forward(LIST), { message: OFF });
 });
 
 test('says the token was refused', async () => {
