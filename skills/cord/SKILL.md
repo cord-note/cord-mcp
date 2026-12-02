@@ -91,6 +91,11 @@ duplicates. Tell the user what you created or changed.
 Messages you may see:
 - "Cord is locked or closed": ask the user to open and unlock Cord.
 - "Cord refused the token": the user needs a fresh token from the Agents tab.
+- "Agents are turned off in Cord on this device": the user switched agents off
+  in the Agents tab. Don't retry; tell them.
+- "Cord blocked this client": the user blocked this client in the Agents tab.
+  Don't retry; tell them.
+- A tool you expected is missing: the user switched it off in the Agents tab.
 - "not found" for something that exists: it is in a vault agents can't see.
 
 ## Without the Cord tools
