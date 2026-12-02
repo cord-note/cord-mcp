@@ -6,12 +6,13 @@
 
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 export const CLOSED = 'Cord is locked or closed. Open and unlock it, then try again.';
 export const BAD_TOKEN = 'Cord refused the token. Copy a fresh one from the Agents tab in Cord.';
+export const OFF = "Agents are turned off in Cord on this device. Turn them on in Cord's Agents tab.";
 const INITIALIZED = '{"jsonrpc":"2.0","method":"notifications/initialized"}';
 
 /** Cord's data folder, by the same rule the app uses. */
@@ -28,6 +29,15 @@ export function readPort(file) {
     return Number.isInteger(port) ? port : null;
   } catch {
     return null;
+  }
+}
+
+/** False only when Cord's device-wide agents switch is off. */
+export function deviceEnabled(dir) {
+  try {
+    return JSON.parse(readFileSync(join(dir, 'agents-device.json'), 'utf8')).enabled !== false;
+  } catch {
+    return true;
   }
 }
 
@@ -73,6 +83,7 @@ export class Link {
     try { method = JSON.parse(line).method; } catch { method = undefined; }
     const isInit = method === 'initialize';
     if (isInit) { this.init = line; this.session = null; }
+    if (!deviceEnabled(dirname(this.portFile))) throw new Failure(OFF);
     const port = readPort(this.portFile);
     if (port === null) throw new Failure(CLOSED);
     if (this.port !== null && this.port !== port && !isInit) await this.reconnect(port);
